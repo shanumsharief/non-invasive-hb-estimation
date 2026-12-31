@@ -36,6 +36,8 @@ from scipy.signal import butter, sosfilt, sosfilt_zi
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
+sys.path.insert(0, os.path.join(os.path.dirname(BASE), "ml"))  # repo layout
+sys.path.insert(0, os.path.dirname(BASE))  # flat layout
 import ppg_features as pf  # noqa: E402
 
 # ---------------------------------------------------------------- settings
@@ -102,8 +104,11 @@ class App:
 
     # ---- model / calibration -------------------------------------------------
     def _load_model(self):
+        search_dirs = [BASE, os.path.dirname(BASE),
+                       os.path.join(os.path.dirname(BASE), "ml")]
         for mp, fp in MODEL_CANDIDATES:
-            mpath, fpath = os.path.join(BASE, mp), os.path.join(BASE, fp)
+          for d in search_dirs:
+            mpath, fpath = os.path.join(d, mp), os.path.join(d, fp)
             if os.path.exists(mpath) and os.path.exists(fpath):
                 try:
                     import joblib
