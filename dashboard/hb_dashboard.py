@@ -51,7 +51,8 @@ WAVE_POINTS = 300            # samples shown on the waveform (6 s)
 RECORD_DIR = os.path.join(BASE, "recordings")
 LOG_FILE = os.path.join(BASE, "results_log.csv")
 CAL_FILE = os.path.join(BASE, "calibration.json")
-MODEL_CANDIDATES = [("hb_model_fused.pkl", "feature_names_fused.pkl"),
+MODEL_CANDIDATES = [("hb_model_waveform.pkl", "feature_names_waveform.pkl"),
+                    ("hb_model_fused.pkl", "feature_names_fused.pkl"),
                     ("hb_model_v2.pkl", "feature_names_v2.pkl"),
                     ("hb_model.pkl", "feature_names.pkl")]
 LOG_FIELDS = ["id", "timestamp", "name", "age", "gender", "duration_s", "fs_hz", "hr_bpm",
@@ -178,7 +179,11 @@ class App:
                     "label": f"Calibrated on {cal['n']} measurements. Experimental."}
         if self.model is not None:
             import pandas as pd
-            feats = pf.legacy_features(red, ir, fs or pf.FS_NOMINAL)
+            if self.model_name and "waveform" in self.model_name:
+                from features16 import extract16
+                feats = extract16(red, ir, fs or pf.FS_NOMINAL)
+            else:
+                feats = pf.legacy_features(red, ir, fs or pf.FS_NOMINAL)
             feats["age"] = subj["age"]
             feats["gender"] = 0 if subj["gender"] == "F" else 1
             row = [feats.get(c, 0.0) for c in self.model_cols]

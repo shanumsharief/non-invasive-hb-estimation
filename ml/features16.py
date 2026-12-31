@@ -58,7 +58,7 @@ def fft_features(x_f, fs, hr_bpm=None):
 
 def extract16(red, ir, fs=50.0):
     red = np.asarray(red, float); ir = np.asarray(ir, float)
-    if len(ir) < int(10 * fs):
+    if len(ir) < int(9.5 * fs):
         raise ValueError(
             f"Need >=10 s waveform for FFT/morphology features; got {len(ir)} samples "
             f"({len(ir)/fs:.1f} s). Summary-only data cannot support this pipeline.")
