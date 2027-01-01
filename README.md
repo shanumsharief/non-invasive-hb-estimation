@@ -59,7 +59,7 @@ signal, so training and inference cannot drift apart.
   held out as an external sanity check (MAE 0.45 g/dL, n=3 — indicative
   only). Raw personal recordings are not published.
 
-## Evaluation — done honestly
+## Evaluation 
 
 Repeated shuffled 5-fold cross-validation (10 repeats), mean ± SD, with
 mean-only and demographics-only baselines and a PPG-only ablation, so the
