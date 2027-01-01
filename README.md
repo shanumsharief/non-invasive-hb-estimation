@@ -20,10 +20,12 @@ I led a small team through both phases of this project, end to end:
    (`ml/features16.py`): optical ratios, perfusion/amplitude, pulse
    morphology, and Hann-windowed FFT descriptors (peak frequency, harmonic
    ratio, spectral entropy), with a subharmonic guard for FFT peak locking.
-   Validated on 49 recordings from our own prototype: on sessions the
+   Checked on 49 recordings from our own prototype: on sessions the
    quality gate marked GOOD, FFT peak frequency agreed with peak-detection
    heart rate within 5 BPM in **95% of sessions** (median difference
-   1.3 BPM).
+   1.3 BPM) — a consistency check between two estimators on real device
+   signal, with the subharmonic guard using peak-detection HR to reject
+   every-other-beat locks.
 
 3. **Machine learning + live dashboard** — ensemble regression
    (Random Forest / Gradient Boosting / XGBoost) trained on raw per-subject
@@ -44,8 +46,12 @@ MAX30102 (red + IR, 50 Hz)
   → Hb estimate (g/dL), gated by signal quality
 ```
 
-The same feature pipeline runs on training waveforms and on live device
-signal, so training and inference cannot drift apart.
+The same feature extractor runs on training waveforms and on live device
+signal, keeping train/serve feature definitions identical by construction.
+Remaining domain shift is physical, not definitional: public training
+waveforms are 25 Hz / 10 s, the prototype streams 50 Hz / 30 s, and finger
+pressure and perfusion vary — which is why estimates are labelled
+uncalibrated until per-device calibration against reference Hb.
 
 ## Data
 
@@ -56,10 +62,12 @@ signal, so training and inference cannot drift apart.
   file. See `data/README.md`.
 - **Our device recordings:** 49 sessions from the prototype, used to
   validate the signal-processing pipeline; 3 volunteers with lab Hb values
-  held out as an external sanity check (MAE 0.45 g/dL, n=3 — indicative
-  only). Raw personal recordings are not published.
+  held out of training as an external sanity check for the earlier
+  summary-feature model (MAE 0.45 g/dL, n=3 — indicative only, and not a
+  validation of the waveform model above). Raw personal recordings are
+  not published.
 
-## Evaluation 
+## Evaluation — done honestly
 
 Repeated shuffled 5-fold cross-validation (10 repeats), mean ± SD, with
 mean-only and demographics-only baselines and a PPG-only ablation, so the
