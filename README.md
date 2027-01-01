@@ -67,7 +67,7 @@ uncalibrated until per-device calibration against reference Hb.
   validation of the waveform model above). Raw personal recordings are
   not published.
 
-## Evaluation — done honestly
+## Evaluation 
 
 Repeated shuffled 5-fold cross-validation (10 repeats), mean ± SD, with
 mean-only and demographics-only baselines and a PPG-only ablation, so the
